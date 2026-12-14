@@ -1,0 +1,49 @@
+/* Current phone layout, kept separate from the desktop demonstration frame. */
+.menu-button{background:transparent;border-color:transparent}
+.appbar h2{overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,3.8vw,18px)}
+.status-icon{width:34px;height:36px;min-width:34px;min-height:36px;padding:0;border:0;background:transparent;flex-shrink:0}
+.status-icon svg{width:100%;height:100%}.info-alert{background:transparent;border:0;color:#c62828;font-size:28px;padding:0;min-width:34px}
+.bibnav .bib-choice{font-size:clamp(20px,5vw,28px);width:auto;flex:1;background:transparent;border:0;white-space:nowrap;min-width:0}
+.bib-list{max-height:48dvh;overflow:auto;display:grid;gap:4px;padding:4px;overscroll-behavior:contain}
+.bib-list button{text-align:left;min-height:46px}.bib-list [aria-current]{background:#102c40;color:#fff}
+.button-row .door-number{background:#fff;position:relative}
+.button-row .gate-icon{position:absolute;top:5px;left:5px;width:23px;height:23px}
+.button-row .eye-inline{position:relative;font-size:15px}
+.signal-banner{width:100%;font-size:13px;border:1px solid #afd0bb}
+.penalty-palette{position:absolute;z-index:20;display:flex;flex-direction:column;overflow:auto;border:1px solid #8197a4;border-radius:8px;box-shadow:0 6px 24px #102c4055;background:#fff}
+.penalty-palette button{border-radius:0;min-height:40px;flex-shrink:0;font-size:28px;padding:2px}.penalty-palette .blank{background:#fff}
+.current-editor{gap:5px;background:#fff}
+.current-editor .identifiers{display:grid;grid-template-columns:minmax(52px,1.15fr) minmax(45px,1fr) minmax(42px,.9fr) 48px minmax(56px,1.15fr);gap:5px;padding:5px 0;margin:0}
+.current-editor .identifiers:not(:has(.cross-tool)){grid-template-columns:75px 67px 56px minmax(56px,1fr)}
+.current-editor .identifier,.current-editor .identifier.bib,.current-editor .identifier.penalty{width:auto;height:56px;gap:4px;font-size:10px;min-width:0}
+.current-editor .identifier strong{font-size:24px}
+.cross-tool{height:56px;width:48px;min-height:56px;padding:0;color:#c62828;background:#fff1f1;font-size:46px;line-height:1;border:1px solid #f5cbcb}
+.cross-tool.active{background:#ffcaca;box-shadow:inset 0 0 0 2px #bd3131}
+.current-editor .identifiers>button{height:56px;min-height:56px;padding:3px;font-size:13px}
+.current-editor .identifiers>.cross-tool{font-size:44px}
+.validate-button{background:#144c65;color:white;font-weight:bold;border:1px solid #c9d7e1}
+.editor-status{flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
+.editor-scroll{position:relative;display:flex;gap:7px;flex:1;min-height:0;overflow:hidden}
+.editor-scroll.side-left{flex-direction:row-reverse}
+.editor-viewport{flex:1;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+.editor-viewport::-webkit-scrollbar{display:none}
+.editor-content{width:100%}.current-editor .drawing-surround{display:block;width:100%;height:auto;overflow:visible;border-radius:0;background:white}
+.current-editor .drawing-surface{width:100%;height:auto;aspect-ratio:242/271;max-width:none}
+.current-editor .notes-surface{flex:none;width:100%;height:430px;min-height:300px}
+.current-editor .note-text{font-size:20px}
+.fifty-row{height:58px;display:flex;align-items:center;gap:10px;padding:3px 0}.fifty-row button{width:48px;height:50px;padding:0;font-size:22px;font-style:italic}.fifty-row span{color:#a62020;font-size:14px}
+.scroll-rail{width:36px;flex:0 0 36px;display:flex;flex-direction:column;background:#fff;border:1px solid #c3cdd3;border-radius:16px;overflow:hidden}
+.scroll-rail>button{padding:0;min-height:28px;height:28px;border:0;border-radius:0;background:#555;color:#fff;font-size:14px}
+.scroll-track{position:relative;flex:1;min-height:45px;background:#fff}
+#scroll-thumb{position:absolute;top:0;left:4px;width:28px;min-width:0;min-height:48px;padding:0;border:0;border-radius:9px;background:#555;color:#fff;touch-action:none;font-size:22px}
+#scroll-thumb::before{content:"";position:absolute;inset:-8px -4px}
+.fixed-editor-actions{display:flex;gap:6px;flex-shrink:0;min-height:0;padding-top:4px}
+.fixed-editor-actions:empty{display:none}
+.fixed-editor-actions button{flex:1;min-width:0;min-height:54px;padding:4px;font-size:13px;font-weight:400}
+.fixed-editor-actions .keyboard{background:#144c65;color:#fff;font-weight:bold}
+.fixed-editor-actions .audio{background:#eef3f7;color:#102c40}
+.current-editor .editor-bottom{width:100%;height:48px;min-height:48px;flex-shrink:0;margin:5px 0 0}
+.delivery-demo{border-top:1px solid #dce3e8;padding-top:14px;margin-top:12px}
+.delivery-demo button{font-size:12px;width:100%;margin-bottom:7px;padding:7px}.delivery-demo p{margin:8px 0}
+.refusal-detail{padding:12px;background:#fff0d9;border-left:3px solid #c62828}
+@media(max-width:750px){.device{min-height:0}.current-editor .identifiers{gap:4px}.current-editor .identifier{font-size:9px}.fixed-editor-actions button{font-size:12px}}

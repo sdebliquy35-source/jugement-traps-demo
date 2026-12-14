@@ -1,34 +1,53 @@
-# TRAPS 2.0 · démonstration web manuelle
+# TRAPS 2.0 · démonstration web APK160
 
-Adaptation indépendante de TRAPS 2.0 TEST v3 pour un navigateur, sans installation Android. Les applications Android et Jugement de course ne sont pas modifiées.
+**Lien conservé : https://sdebliquy35-source.github.io/jugement-traps-demo/traps/**
 
-## Essayer
+Adaptation pour navigateur du parcours de l’APK160 publiée. Elle reste indépendante des applications de course : toutes les saisies, fiches, messages et indications de réception sont fictifs et locaux.
 
-1. Choisir Slalom ou Time Trial Kayak Cross, puis une fonction.
-2. En Slalom, choisir un poste et renseigner son nom. Le retour permet de changer de poste avant de commencer.
-3. Dans les cases blanches du mode Fiches, écrire avec la souris, le doigt ou un stylet : 0 ou un trait → 0 ; 2, Z ou deux traits → 2 ; 5, S ou une croix → 50. La reconnaissance utilise une adaptation du moteur de TEST et se déclenche après une seconde sans geste. Les signes ambigus sont à confirmer.
-4. Après renseignement de toutes les portes, ouvrir une porte à justifier. Dessiner, poser des croix rouges, choisir un motif 50 A–E, écrire dans les notes ou utiliser le clavier. Valider rend la fiche consultable. Un retour avec des changements conserve un brouillon ; l’annulation des traits permet de revenir à l’état initial.
-5. Le menu permet de choisir Fiches ou Boutons. En mode Boutons, les cases neutres sont noires avec des chiffres blancs ; la valeur choisie devient verte (0), jaune (2) ou rouge (50). Un appui long sur la nouvelle valeur permet de corriger ; sur la valeur déjà choisie il permet de la supprimer. En mode Fiches, maintenir la valeur puis la réécrire, ou choisir Annuler la pénalité dans la confirmation d’un signe ambigu.
-6. Maintenir le numéro de porte pour justifier un 0. L’œil permet de consulter directement une justification protégée.
-7. Changer de fonction/poste avec la libération simulée. Les fiches restent accessibles en reprenant ce poste ou en Juge Arbitre. Les fiches commencées conservent le nom du premier juge.
+## Essayer la saisie actuelle
 
-## Courses incluses
+1. Choisir Slalom, un poste transmetteur ou des portes de juge déporté, puis saisir un nom fictif.
+2. La présentation initiale utilise les boutons noirs **50, 2 et 0**. Une autre valeur remplace la précédente par un appui court. Retoucher la valeur choisie propose cette valeur ou le blanc pour effacer.
+3. Le menu ☰ propose aussi le mode **Fiches** : dessiner dans la case blanche lance la reconnaissance ; un appui sans tracé ouvre la palette 0/2/50/blanc. Les signes ambigus restent à confirmer. Un choix de présentation déjà enregistré est conservé.
+4. Toucher le numéro d’une porte renseignée pour justifier immédiatement cette porte, sans attendre la saisie des autres portes.
+5. Le schéma est en haut, les notes en dessous. La croix rouge est à côté de la pénalité. Pour 50, **AB** se trouve entre le schéma et les notes.
+6. **Annuler le trait, Clavier, Audio et Valider restent fixes en bas.** Le second Valider est en haut. Le curseur vertical sensible et les flèches permettent de défiler ; le côté gauche/droite se choisit dans ☰, aussi pour le JA. Deux doigts permettent de défiler sans écrire.
+7. Le haut active le dessin, le bas active les notes. Annuler le trait concerne la zone active. Le clavier conduit directement aux notes.
+8. Valider sauvegarde et revient à la saisie. Un 2/50 sans contenu reste **À justifier** ; aucune fiche vide n’est créée. L’œil ouvre une consultation : Revenir ne réarme aucun envoi.
+9. Flèches, liste ou swipe au doigt sur la barre du dossard permettent de changer de dossard. La liste s’ouvre au dossard affiché, tout en conservant tous les dossards.
 
-- Slalom : 30 dossards, 10 portes. Poste 1 : 1–5 ; poste 2 : 6–8 ; poste 3 : 9–10. Rouges : 3, 4, 7, 10.
-- Cross : 10 dossards. Contrôles dans l’ordre START, porte 1 verte, E, porte 2 rouge. Choix des contrôles à juger puis du nom ; saisie CLR/FLT, sans justification Slalom.
-- Chrono départ/arrivée : heure de l’ordinateur ou du téléphone, bouton fermé/ouvert, saisie manuelle. Une absence bloque l’arrivée ; les pénalités saisies se protègent dix minutes après une arrivée enregistrée dans cet essai.
-- Absence, dessalage et annulations restent locaux. Deux messages fictifs apparaissent après trois puis huit saisies manuelles ; mise en attente, lecture et action réalisée sont démontrables. Aucun compétiteur, chrono ou pénalité n’est généré automatiquement.
+## Délais illustrés
+
+La réception est **simulée dans ce navigateur**, sans transport ni ACK réel.
+
+- Pénalités : fenêtre fixe de **3 secondes par lot de dossard**. Les corrections remplacent la valeur sans repousser l’échéance. Elles continuent à être traitées pendant l’ouverture d’une justification.
+- Justifications : attente séparée de **20 secondes par porte après Valider**. Une réouverture suspend l’envoi ; le retour relance 20 secondes. Une fiche reçue inchangée n’est pas renvoyée. L’effacement volontaire d’un ancien contenu est conservé comme effacement.
+- Une correction de pénalité après réception crée un nouveau lot ; les anciennes justifications de cette porte ne sont pas réutilisées.
+- Après une arrivée enregistrée dans cet essai, pénalité et justification se protègent ensemble à **10 minutes**. La consultation reste possible et un brouillon non validé n’est pas promu au verrouillage.
+
+Le panneau « Votre essai » ou le menu permettent de simuler une coupure Wi-Fi et sa fin. Les saisies et annulations restent locales et les indications de réception reprennent après rétablissement. Cette simulation ne reproduit pas l’ordonnanceur, les crédits de reprise ou la charge d’un vrai Jugement.
+
+## Signaux, messages et fonctions
+
+- Une absence ou un dessalage s’annule en touchant le **bandeau**, y compris pendant une coupure fictive ; la saisie est réactivée immédiatement.
+- La bulle jaune ouvre les appels au **Secrétariat et Juge Arbitre** : « J’ai besoin d’être un peu remplacé », problème TRAPS, autre matériel, ou texte libre de 1 à 49 caractères. Aucun appel n’est envoyé hors de cette page.
+- Le courrier rouge remplace le i pour un message reçu. Après lecture, le pouce jaune avec un point d’interrogation gris reste jusqu’à confirmation de l’action.
+- « Illustrer un refus » utilise une pénalité déjà saisie. Un triangle indique le nouveau refus ; lire son dossard, sa porte, sa valeur et son motif remet le i. Un refus simulé n’est pas une réception.
+- Le JA consulte les fiches locales, sans bulle d’appel ni accès aux chronos. Les messages d’exemple du JA ne sont pas proposés aux fonctions Chrono.
+- Chrono départ/arrivée et Time Trial Cross restent disponibles : saisie manuelle uniquement. Aucun compétiteur, chrono ou pénalité n’est généré automatiquement.
+
+Slalom : 30 dossards, 10 portes ; postes 1–5, 6–8 et 9–10 ; portes rouges 3, 4, 7 et 10. Cross : 10 dossards, contrôles START, 1, E et 2. Le choix Déporté illustre l’affectation des portes sur ce téléphone fictif ; il ne connecte pas plusieurs appareils indépendants.
 
 ## Sauvegarde et confidentialité
 
-Stockage local de ce navigateur : pénalités, justifications, brouillons, noms saisis, chronos et messages. Les dessins sont sauvegardés après le geste et les autres changements après l’action. Le micro facultatif demande l’autorisation du navigateur ; audio local de 60 secondes maximum, sans transcription ni envoi. Si le stockage est plein ou indisponible, un avertissement indique que l’essai reste seulement en mémoire dans la page. Le mode privé et l’effacement du stockage du navigateur peuvent supprimer les données.
+Les anciennes données de la démo et le choix Fiches/Boutons restent compatibles : aucune remise à zéro automatique. La clé de stockage reste `traps-web-test-v1`. Les brouillons sont distincts des justifications validées. Le stockage privé ou son effacement peut supprimer les données ; un stockage plein affiche un avertissement.
 
-Réinitialiser les deux compétitions efface uniquement cette démonstration, après confirmation. Les archives et les échanges réels ne sont pas reproduits. Les rôles, ACK et libérations sont illustrés localement ; il n’y a pas de communication entre appareils ni avec la démonstration Jugement.
+Audio facultatif, local, limité à 60 secondes ; le navigateur demande lui-même l’accès au microphone. Sans permission, le dessin et le clavier restent disponibles. Aucun audio n’est transcrit ou envoyé.
 
-La CSP interdit les connexions applicatives (`connect-src 'none'`). Aucun fetch, serveur, API, clé, base réelle ou accès Manager/CompetFFCK/Jugement. Seuls les fichiers statiques de cette page sont chargés. Ce site ne remplace pas l’application de course et ne permet pas de valider un réseau.
+La CSP conserve **connect-src 'none'**. Pas de connexion à Jugement, CompetFFCK, Manager, aux téléphones ou à la démo Jugement voisine. Pas de clé, configuration réelle, base ou APK dans ce site. Les gestes d’un navigateur peuvent différer d’Android ; ce site ne valide pas le réseau, les protections ou les ACK des applications de course.
 
-## Publication et maintenance
+## Maintenance privée
 
-Fichiers publics dans `dist/`, sans dépendance externe. Source canonique privée `TRAPS/Demo-TRAPS/`. Publication sous `traps/` du dépôt public existant `sdebliquy35-source/jugement-traps-demo` pour utiliser GitHub Pages sans créer de nouveau compte ni serveur. L’URL de la démo Jugement reste inchangée ; les deux simulations sont indépendantes.
+Source canonique `TRAPS/Demo-TRAPS/`. Le modèle pur est dans `dist/model.js` ; `current.js/current.css` adaptent le socle de démonstration au parcours APK160. Contrôle : `node test.cjs`, puis essais navigateur des parcours et du format téléphone.
 
-Validation : `node test.cjs` pour le modèle, les signes, les protections, les blocages et l’isolation ; contrôles navigateur pour les parcours, les dessins et notes, la sauvegarde, les rôles et le rendu. Les gestes et la reconnaissance au navigateur peuvent différer d’un écran Android physique. La couleur des portes et les dimensions reprennent les styles de TEST, sans émulation Android.
+Publier uniquement `dist/` sous `traps/` du dépôt public existant `sdebliquy35-source/jugement-traps-demo`, en conservant tous les fichiers Jugement à la racine et les réglages Pages. Les ressources portent la révision `160-1`. Aucun changement du code Android/Jugement de course n’est nécessaire.
