@@ -27,7 +27,7 @@ function identityKey(e){const p=e.identification;return p?JSON.stringify([p.post
 function officialText(j){return j.name+' · '+j.function;}
 function identityHeader(head,items){const e=items[0].event,box=el('div',undefined,'officials-header'+(officials(e).length>3?' many-judges':''));box.append(el('strong',attributionPlace(e)));for(const j of officials(e)){const line=el('p');line.append(el('strong',j.name),el('span',j.function,'official-role'));box.append(line);}if(!officials(e).length)box.append(el('p',e.judge||'Juge non renseigné'));head.append(box);const course=el('div',undefined,'sheet-course');course.append(el('small','COURSE / MANCHE'));course.append(el('strong',courseTitle()));head.append(course);}
 function courseTitle(){return shownRace.label||'Course sans libellé';}
-function latest(){const map=new Map();for(const event of events){if(event.bib<1)continue;for(const gate of event.gates){const key=JSON.stringify([courseKey(event),event.run,event.bib,event.device,gate.gate]);const old=map.get(key);const at=gate.enteredAt||event.createdAt,prior=old?(old.gate.enteredAt||old.event.createdAt):0;if(!old||at>prior||(at===prior&&(event.createdAt>old.event.createdAt||event.id===old.event.id&&event.revision>old.event.revision)))map.set(key,{event,gate});}}for(const p of (livePenalties||[])){if(p.kind!=='slalom')continue;const key=JSON.stringify([shownRace.id,p.run,p.bib,p.device,p.gate]);const same=[...map.values()].find(i=>i.event.id===p.event&&i.event.bib===p.bib&&i.gate.gate===p.gate&&i.gate.penalty===p.value&&(!i.gate.enteredAt||i.gate.enteredAt===p.enteredAt));if(same){same.official=true;continue;}map.set(key,{event:{id:p.event,race:shownRace.id,session:p.session,run:p.run||'',device:p.device,bib:p.bib,createdAt:p.createdAt,revision:p.version,identification:p.identification||postProfiles[p.device],_numericOnly:true},gate:{gate:p.gate,penalty:p.value,enteredAt:p.enteredAt,validated:p.value===0,notes:'',strokes:[],noteStrokes:[]},official:true});}const known=new Set([...map.values()].map(x=>JSON.stringify([x.event.bib,x.event.device,x.gate.gate])));for(const state of controlData.states||[])for(const [device,identity] of Object.entries(postProfiles)){for(const number of [...new Set(identity.officials.flatMap(j=>j.gates))]){if(!state.absent&&(state.beforeGate==null||number<state.beforeGate))continue;const key=JSON.stringify([shownRace.id,'',state.bib,device,number]);if(known.has(JSON.stringify([state.bib,device,number])))continue;map.set(key,{event:{id:'signal-'+device+'-'+state.bib,race:shownRace.id,run:'',bib:state.bib,device,identification:identity,_statusOnly:true},gate:{gate:number}});}}return [...map.values()];}
+function latest(){const map=new Map(),captureItems=[];for(const event of events){if(event.bib<1)continue;for(const gate of event.gates){captureItems.push({event,gate});const key=JSON.stringify([courseKey(event),event.run,event.bib,event.device,gate.gate]);const old=map.get(key);const at=gate.enteredAt||event.createdAt,prior=old?(old.gate.enteredAt||old.event.createdAt):0;if(!old||at>prior||(at===prior&&(event.createdAt>old.event.createdAt||event.id===old.event.id&&event.revision>old.event.revision)))map.set(key,{event,gate});}}const captures=PileModel.captureIndex(captureItems);for(const p of (livePenalties||[])){if(p.kind!=='slalom')continue;const key=JSON.stringify([shownRace.id,p.run,p.bib,p.device,p.gate]);const same=captures.find(p,shownRace.id);if(same){same.official=!p.observation;map.set(JSON.stringify([courseKey(same.event),same.event.run,same.event.bib,same.event.device,same.gate.gate]),same);continue;}map.set(key,{event:{id:p.event,race:shownRace.id,session:p.session,run:p.run||'',device:p.device,bib:p.bib,createdAt:p.createdAt,revision:p.version,identification:p.identification||postProfiles[p.device],_numericOnly:true},gate:{gate:p.gate,penalty:p.value,enteredAt:p.enteredAt,validated:p.value===0,notes:'',strokes:[],noteStrokes:[]},official:!p.observation});}const known=new Set([...map.values()].map(x=>JSON.stringify([x.event.bib,x.event.device,x.gate.gate])));for(const state of controlData.states||[])for(const [device,identity] of Object.entries(postProfiles)){for(const number of [...new Set(identity.officials.flatMap(j=>j.gates))]){if(!state.absent&&(state.beforeGate==null||number<state.beforeGate))continue;const key=JSON.stringify([shownRace.id,'',state.bib,device,number]);if(known.has(JSON.stringify([state.bib,device,number])))continue;map.set(key,{event:{id:'signal-'+device+'-'+state.bib,race:shownRace.id,run:'',bib:state.bib,device,identification:identity,_statusOnly:true},gate:{gate:number}});}}return [...map.values()];}
 function drawingArea(gate){const a=gate.drawingArea;if(Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)&&a[0]>=-10&&a[1]>=-10&&a[2]<=11&&a[3]<=11&&a[0]<=0&&a[1]<=0&&a[2]>=1&&a[3]>=1)return a;return [0,0,1,1];}
 function drawGate({gate,event},{showGateLabel=true}={}){if(event._statusOnly){const card=el('div',undefined,'signal-only');card.append(el('strong',signalLabel(event.bib)));card.append(el('small','Aucune pénalité créée par ce signalement'));return card;}const card=el('div',undefined,'gate'+(gate.validated?' justified':' pending'));const signal=signalLabel(event.bib,gate.gate);if(signal)card.append(el('div',signal,'gate-signal'));const heading=el('h3','Porte '+gate.gate);if(gate.audio&&gate.audio.length){const symbol=el('span',' ♪','audio-symbol');symbol.title='Justification audio disponible';heading.append(symbol);}heading.append(el('span',gate.validated?'Validée':'À justifier','badge'+(gate.validated?' done':'')));card.append(heading);
  const p=el('div',undefined,'picture');const img=el('img');img.src='./template.svg';img.alt='Schéma du kayak et des fiches de porte';p.append(img);p.append(el('div',String(gate.penalty),'pen penalty-'+gate.penalty));if(showGateLabel)p.append(el('div','Porte '+gate.gate,'gate-on-image'));
@@ -43,10 +43,70 @@ function renderContent(){if(window.PileView){PileView.render(latest(),postProfil
  const ordered=[...groups.values()].sort((a,b)=>a[0].event.bib-b[0].event.bib||courseKey(a[0].event).localeCompare(courseKey(b[0].event))||a[0].event.run.localeCompare(b[0].event.run));
  for(const items of ordered){items.sort((a,b)=>a.gate.gate-b.gate.gate||a.event.device.localeCompare(b.event.device));for(let offset=0;offset<items.length;offset+=4){const chunk=items.slice(offset,offset+4),e=chunk[0].event;const sheet=el('article',undefined,'sheet');sheet.dataset.sheetKey=JSON.stringify([courseKey(e),e.run,e.bib,e.device,identityKey(e),offset]);const head=el('div',undefined,'sheet-header');const title=el('div');title.append(el('h2','Dossard '+e.bib));title.append(el('p',courseTitle()+' · '+new Set(items.map(x=>x.event.device)).size+' poste(s)'));head.append(title);const meta=el('div');meta.append(el('p','Fiche '+(Math.floor(offset/4)+1)+' / '+Math.ceil(items.length/4)));meta.append(el('p','Réception '+new Date(Math.max(...chunk.map(x=>x.event.receivedAt||0))).toLocaleTimeString('fr-FR')));head.append(meta);identityHeader(head,chunk);sheet.append(head);const grid=el('div',undefined,'grid');for(const item of chunk){const card=drawGate(item);if(items.filter(x=>x.gate.gate===item.gate.gate).length>1){card.classList.add('conflict');card.prepend(el('small','Même porte renseignée par plusieurs postes'));}grid.append(card);}sheet.append(grid);sheet.append(el('p','Schéma fourni par le juge · données originales conservées dans la base locale','source'));root.append(sheet);}}
 }
-function render(){return window.Consultation?Consultation.preserve(renderContent):renderContent();}
-function applySnapshot(data){if(data.race){shownRace=data.race;$('race-status').textContent=(viewArchive?'Archive consultée · ':'Course active · ')+(data.race.label||'Sans libellé')+' · '+(data.race.startedAt?'Course démarrée le '+new Date(data.race.startedAt).toLocaleString('fr-FR'):'Course initiale');}if(window.CourseNavigation)CourseNavigation.refreshTitle();else if(!viewArchive)$('active-course-title').textContent=data.race?.label||'Course sans libellé';$('connection').textContent=document.body.classList.contains('role-ja')?(window.jaHasCopy===false?'● Aucune course copiée':'● Copie locale disponible'):'● Serveur Jugement actif';$('connection').style.background='#245745';data.version=JSON.stringify([data.results?.map(r=>[r.id,r.revision]),data.race,data.events.map(e=>[e.id,e.revision,e.receivedAt,e.identification,e.gates.map(g=>!!g.audioPending)]),data.posts,data.control?.states]);const nextControl=data.control||{states:[],receipts:[],history:[],arrivals:[]};const controlChanged=JSON.stringify(nextControl)!==JSON.stringify(controlData);controlData=nextControl;window.PenaltyTables?.receive(data);if(typeof updateSessionResults==='function')updateSessionResults(data.results||[],data.race);if(typeof updateSupervision==='function')updateSupervision(data.supervision||{});if(data.version!==version){events=data.events;livePenalties=data.livePenalties||[];postProfiles=data.posts||{};version=data.version;if(!printing){render();renderLive();}}else if(controlChanged&&!printing)renderLive();}
-async function poll(){const generation=raceGeneration;try{const r=await fetch('/api/events'+(viewArchive?'?archive='+encodeURIComponent(viewArchive):''),{cache:'no-store'});if(!r.ok)throw Error(r.status);const data=await r.json();if(generation!==raceGeneration)return;Consultation.receive(data,applySnapshot,generation);}catch(e){console.warn('Jugement affichage',e);window.PenaltyTables?.unavailable();$('connection').textContent='● Récepteur indisponible';$('connection').style.background='#7b3a29';}finally{setTimeout(poll,2500);}}
-for(const id of ['bib','gate-filter','device','state','view','judge','function'])$(id).addEventListener('input',render);$('print').addEventListener('click',()=>printSelection());window.addEventListener('DOMContentLoaded',()=>poll(),{once:true});
+function render(){if(!printing&&window.ViewWork?.defer(render))return;return window.Consultation?Consultation.preserve(renderContent):renderContent();}
+let viewReadState=null,appliedViewBusinessToken=null,appliedViewWarningsToken=null,controlOnlineToken=null;
+function numericTableWindow(){return window.location?['chronos','penalites'].includes(new URLSearchParams(window.location.search).get('tableau')):false;}
+function viewEventsUrl(){const url=window.CourseNavigation?.eventsUrl()||('/api/events'+(viewArchive?'?archive='+encodeURIComponent(viewArchive):''));if(viewArchive&&typeof detachedChronos!=='undefined'&&detachedChronos)return url+'&presentation=numeric';return numericTableWindow()&&url==='/api/events'?url+'?presentation=numeric':url;}
+function viewRequestHeaders(url,generation){
+ if(url!=='/api/events'&&url!=='/api/events?presentation=numeric')return undefined;
+ const state=viewReadState;
+ return {'X-Traps-View-Since':state&&state.url===url&&state.generation===generation?state.token:'0'};
+}
+function acceptViewResponse(data,url,generation){
+ if(data.unchanged){
+  const state=viewReadState;
+  if(!state||state.url!==url||state.generation!==generation||!state.data)throw Error('Vue locale à resynchroniser');
+  const previous=state.data;
+  data={...previous,viewToken:data.viewToken,viewBusinessToken:data.viewBusinessToken,viewWarningsToken:data.viewWarningsToken,
+   control:{...previous.control,receipts:data.controlReceipts},supervision:{...previous.supervision,outdated:data.outdated}};
+ }
+ viewReadState={url,generation,token:data.viewToken||'0',data};
+ return data;
+}
+function applySnapshot(data){
+ const sameBusiness=!!data.viewBusinessToken&&data.viewBusinessToken===appliedViewBusinessToken;
+ const sameWarnings=!!data.viewWarningsToken&&data.viewWarningsToken===appliedViewWarningsToken;
+ if(data.race){if(shownRace.id!==data.race.id||shownRace.discipline!==data.race.discipline||viewArchive){if(typeof clearCompetForwardingIndicator==='function')clearCompetForwardingIndicator();}shownRace=data.race;window.PenaltyDisagreements?.selectCourse(data.race,!!viewArchive);$('race-status').textContent=(viewArchive?'Archive consultée · ':'Course active · ')+(data.race.label||'Sans libellé')+' · '+(data.race.startedAt?'Course démarrée le '+new Date(data.race.startedAt).toLocaleString('fr-FR'):'Course initiale');}
+ if(window.CourseNavigation)CourseNavigation.refreshTitle();else if(!viewArchive)$('active-course-title').textContent=data.race?.label||'Course sans libellé';
+ $('connection').textContent=document.body.classList.contains('role-ja')?(window.jaHasCopy===false?'● Aucune course copiée':'● Copie locale disponible'):'● Serveur Jugement actif';$('connection').style.background='#245745';
+ if(!sameBusiness)data.version=JSON.stringify([data.livePenalties,data.results?.map(r=>[r.id,r.revision]),data.race,data.events.map(e=>[e.id,e.revision,e.receivedAt,e.identification,e.gates.map(g=>!!g.audioPending)]),data.posts,data.control?.states]);
+ else data.version=version;
+ const nextControl=data.control||{states:[],receipts:[],history:[],arrivals:[]};
+ const onlineToken=JSON.stringify((nextControl.receipts||[]).map(r=>[r.device,Date.now()-r.seen<45000]));
+ const controlChanged=JSON.stringify(nextControl)!==JSON.stringify(controlData)||onlineToken!==controlOnlineToken;controlData=nextControl;controlOnlineToken=onlineToken;
+ if(data.presentation==='numeric'){
+  if(!sameBusiness){
+   events=data.events;livePenalties=data.livePenalties||[];postProfiles=data.posts||{};version=data.version;
+   if(new URLSearchParams(window.location.search).get('tableau')==='chronos')updateSessionResults(data.results||[],data.race,{live:false});
+   else window.PenaltyTables?.receive(data);
+  }
+  appliedViewBusinessToken=data.viewBusinessToken||null;appliedViewWarningsToken=data.viewWarningsToken||null;
+  return;
+ }
+ if(!sameBusiness){window.PenaltyTables?.receive(data);if(typeof updateSessionResults==='function')updateSessionResults(data.results||[],data.race,{live:false});}
+ if((!sameBusiness||!sameWarnings)&&typeof updateSupervision==='function')updateSupervision(data.supervision||{},data);
+ if(data.version!==version||(!sameBusiness&&!!data.viewBusinessToken)){events=data.events;livePenalties=data.livePenalties||[];postProfiles=data.posts||{};version=data.version;if(!printing)render();}
+ if((!sameBusiness||controlChanged)&&!printing)renderLive();
+ appliedViewBusinessToken=data.viewBusinessToken||null;appliedViewWarningsToken=data.viewWarningsToken||null;
+}
+let viewPollTimer=null,viewPollActive=false;
+async function poll(){
+ clearTimeout(viewPollTimer);
+ if(viewPollActive)return;
+ if(document.hidden||window.ViewWork?.pending()){viewPollTimer=setTimeout(poll,document.hidden?2500:200);return;}
+ viewPollActive=true;
+ const generation=raceGeneration;let done=()=>{};
+ try{
+  const url=viewEventsUrl();done=window.CourseNavigation?.loading(url)||done;
+  const r=await fetch(url,{cache:'no-store',headers:viewRequestHeaders(url,generation)});const received=await r.json();if(!r.ok)throw Error(received.error||r.status);
+  if(generation!==raceGeneration||url!==viewEventsUrl())return;
+  const data=acceptViewResponse(received,url,generation);Consultation.receive(data,applySnapshot,generation);window.CourseNavigation?.loaded(data);
+ }catch(e){viewReadState=null;appliedViewBusinessToken=appliedViewWarningsToken=controlOnlineToken=null;console.warn('Jugement affichage',e);if(viewArchive)$('archive-status').textContent=e.message;window.PenaltyTables?.unavailable();$('connection').textContent='● Récepteur indisponible';$('connection').style.background='#7b3a29';}
+ finally{viewPollActive=false;done();viewPollTimer=setTimeout(poll,2500);}
+}
+function navigateView(){if(window.ViewWork)window.ViewWork.navigate(render);else render();}
+for(const id of ['bib','gate-filter','device','state','view','judge','function'])$(id).addEventListener('input',navigateView);$('print').addEventListener('click',()=>printSelection());window.addEventListener('DOMContentLoaded',()=>poll(),{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
 
 function renderMatrix(root,items){
  const pages=new Map();
@@ -107,7 +167,7 @@ function showJustification(gate,event,original){
 // Crop only the printable handwriting to its ink bounds; keep every stroke.
 function notePrintDrawing(strokes,text='',gate=0){const svg=noteDrawing(strokes,text,gate);svg.classList.add('note-print');if(text)return svg;for(const line of svg.querySelectorAll('line'))line.remove();let minX=720,minY=900,maxX=0,maxY=0;for(const stroke of strokes)for(const p of stroke){minX=Math.min(minX,p[0]*720);maxX=Math.max(maxX,p[0]*720);minY=Math.min(minY,p[1]*900);maxY=Math.max(maxY,p[1]*900);}const pad=16;if(minX<=maxX)svg.setAttribute('viewBox',`${minX-pad} ${minY-pad} ${Math.max(32,maxX-minX+2*pad)} ${Math.max(32,maxY-minY+2*pad)}`);return svg;}
 let titleBeforePrint=null;
-function preparePrintTitle(pages){if(titleBeforePrint===null)titleBeforePrint=document.title;const unique=key=>[...new Set(pages.map(p=>p.dataset[key]).filter(Boolean))].join(' - ');const post=unique('printPost'),number=unique('printNumber'),judge=unique('printJudge');document.title=(post?post+' - Fiche '+number+' - '+judge:courseTitle()).replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').slice(0,190);}
+function preparePrintTitle(pages){if(titleBeforePrint===null)titleBeforePrint=document.title;document.title=JudgmentPrint.title(pages,courseTitle());}
 window.addEventListener('beforeprint',()=>{if(viewBeforePrint===null)viewBeforePrint=$('view').value;printing=true;render();preparePrintTitle([...document.querySelectorAll('#sheets .sheet')]);});
 window.addEventListener('afterprint',()=>{if(titleBeforePrint!==null){document.title=titleBeforePrint;titleBeforePrint=null;}printing=false;if(viewBeforePrint!==null){$('view').value=viewBeforePrint;viewBeforePrint=null;}render();});
 

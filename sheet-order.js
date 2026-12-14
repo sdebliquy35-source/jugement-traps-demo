@@ -15,7 +15,22 @@
   return {start,page,columns,pages,label,compare};
  }
  const key='judgment.sheetOrder';
- function readPreference(storage){try{return storage.getItem(key)==='start'?'start':'numeric';}catch(e){return 'numeric';}}
- function savePreference(storage,value){const mode=value==='start'?'start':'numeric';try{storage.setItem(key,mode);}catch(e){}return mode;}
+ function readPreference(storage,preferenceKey=key){try{return storage.getItem(preferenceKey)==='numeric'?'numeric':'start';}catch(e){return 'start';}}
+ function savePreference(storage,value,preferenceKey=key){const mode=value==='start'?'start':'numeric';try{storage.setItem(preferenceKey,mode);}catch(e){}return mode;}
  const api={create,readPreference,savePreference};if(typeof module==='object'&&module.exports)module.exports=api;else root.SheetOrder=api;
+})(globalThis);
+
+/* Visual follow state only. No network, capture, ACK or outgoing selection. */
+(function(root){
+ function create(){let race='',stamp='';return {enabled:true,target:null,feed(rows,current,compare=(a,b)=>a-b){if(race!==current){race=current;stamp='';this.target=null;}const next=rows.reduce((best,row)=>!best||compare(row.bib,best.bib)>0?row:best,null);if(!next)return null;this.target=next.bib;const key=String(next.bib);if(key===stamp)return null;stamp=key;return this.enabled?next.bib:null;}};}
+ function scroll(container,row){
+  if(!row||row.isConnected===false)return;
+  const c=container.getBoundingClientRect(),r=row.getBoundingClientRect(),head=(container.querySelector('thead')||container.querySelector('tr'))?.getBoundingClientRect().height||0;
+  // The border box includes native scrollbars. Follow within the actual viewport,
+  // keeping the table's clearance free for overlay scrollbars as well.
+  const top=c.top+(container.clientTop||0),clearance=typeof getComputedStyle==='function'?parseFloat(getComputedStyle(container).scrollPaddingBottom)||0:0;
+  const bottom=(Number.isFinite(container.clientHeight)?top+container.clientHeight:c.bottom)-clearance;
+  if(r.bottom>bottom)container.scrollTop+=r.bottom-bottom;else if(r.top<top+head)container.scrollTop+=r.top-top-head;
+ }
+ const api={create,scroll};if(typeof module==='object'&&module.exports)module.exports.LiveTableFollow=api;else root.LiveTableFollow=api;
 })(globalThis);

@@ -1,5 +1,26 @@
 'use strict';
 let courseCatalog=[];
+function archiveEventsUrl(){
+ const base='/api/events'+(viewArchive?'?archive='+encodeURIComponent(viewArchive):'');
+ const item=courseCatalog.find(c=>c.key===viewArchive);
+ if(!viewArchive||!item?.remote)return base;
+ const input=$('bib');if(!input.value.trim())return base;
+ const bibs=(item.bibs||[]).filter(b=>rangeMatches(input,b));
+ if(!bibs.length)throw Error('Aucun dossard de cette archive ne correspond à la sélection.');
+ if(bibs.length>20)throw Error('Choisissez au maximum 20 dossards à consulter à la fois.');
+ return base+'&bibs='+encodeURIComponent(bibs.join(','));
+}
+function archiveLoading(url){
+ const status=$('archive-status');
+ const timer=setTimeout(()=>{let current;try{current=archiveEventsUrl();}catch(e){return;}if(viewArchive&&courseCatalog.find(c=>c.key===viewArchive)?.remote&&current===url){status.textContent='Téléchargement des fiches demandées depuis le Serveur Jugement… La course active reste synchronisée.';status.setAttribute('aria-busy','true');}},1000);
+ return ()=>{clearTimeout(timer);status.setAttribute('aria-busy','false');};
+}
+function archiveLoaded(data){
+ if(!viewArchive)return;
+ const item=courseCatalog.find(c=>c.key===viewArchive);if(!item?.remote)return;
+ $('archive-status').textContent=data.archiveMessage||(data.archiveSelectionRequired?'Archive disponible à la demande : indiquez le ou les dossards dans « Trier, filtrer et imprimer » (20 maximum).':data.archiveCached?'Fiches demandées disponibles dans le cache local · la course active reste synchronisée.':'Fiches demandées téléchargées · la course active reste synchronisée.');
+}
+
 async function refreshCourses(){try{const r=await fetch('/api/courses',{cache:'no-store'});if(!r.ok)return;courseCatalog=await r.json();const active=courseCatalog.find(c=>c.active);if(active&&!window.Consultation?.catalogHeld())courseViewTitle();const select=$('course-select'),selected=viewArchive;if(window.Consultation?.catalogHeld())return;const catalogKey=JSON.stringify(courseCatalog);if(select.dataset.catalogKey===catalogKey){archiveControls();return;}select.dataset.catalogKey=catalogKey;select.replaceChildren();for(const c of courseCatalog){const option=el('option',(c.active?'● Active · ':'Archive · ')+(c.label||'Sans libellé')+' · '+(c.startedAt?new Date(c.startedAt).toLocaleString('fr-FR'):c.id.slice(0,8))+(c.active?'':' · '+c.sheets+' fiches'));option.value=c.key;select.append(option);}select.value=selected;archiveControls();}catch(e){console.warn(e);}}
 function courseViewTitle(){
  const title=$('active-course-title'),course=viewArchive?courseCatalog.find(c=>c.key===viewArchive):courseCatalog.find(c=>c.active);
@@ -17,14 +38,16 @@ async function changeCourseView(key,returning=false){
  const select=$('course-select');select.value=key;$('device').value='';$('judge').value='';
  if(returning){$('bib').value='';$('gate-filter').value='';$('state').value='all';$('function').value='';window.CoursePanels?.refreshFilters();}
  const target=courseCatalog.find(c=>key?c.key===key:c.active);
- version='';Consultation.receive({race:target||{},events:[],results:[],posts:{},control:{states:[],receipts:[],history:[],arrivals:[]}},applySnapshot,generation);archiveControls();
- try{const response=await fetch('/api/events'+(key?'?archive='+encodeURIComponent(key):''),{cache:'no-store'});if(!response.ok)throw Error('Consultation indisponible');const data=await response.json();if(generation!==raceGeneration)return;Consultation.receive(data,applySnapshot,generation,true);}
- catch(e){if(generation===raceGeneration){$('connection').textContent='● Affichage à reconnecter';console.warn(e);}}
+ version='';Consultation.receive({race:target||{},events:[],results:[],posts:{},control:{states:[],receipts:[],history:[],arrivals:[]}},applySnapshot,generation);archiveControls();if(target?.remote)$('filters-panel').open=true;
+ let done=()=>{};
+ try{const url=archiveEventsUrl();done=archiveLoading(url);const response=await fetch(url,{cache:'no-store'});const data=await response.json();if(!response.ok)throw Error(data.error||'Consultation indisponible');if(generation!==raceGeneration||url!==archiveEventsUrl())return;Consultation.receive(data,applySnapshot,generation,true);archiveLoaded(data);}
+ catch(e){if(generation===raceGeneration){$('archive-status').textContent=e.message;$('connection').textContent='● Affichage à reconnecter';console.warn(e);}}
+ finally{done();}
 }
-window.CourseNavigation={refreshTitle:courseViewTitle};
-function archiveControls(){courseViewTitle();const archived=!!viewArchive;$('course-reopen').hidden=!archived||!!courseCatalog.find(c=>c.active)?.coordinated;$('course-label').disabled=archived;$('archive-status').textContent=archived?'Consultation d’archive · la course active continue de recevoir les fiches':'';$('new-race').disabled=archived;$('recover-phone-data').disabled=archived;}
+window.CourseNavigation={refreshTitle:courseViewTitle,eventsUrl:archiveEventsUrl,loading:archiveLoading,loaded:archiveLoaded};
+function archiveControls(){courseViewTitle();const archived=!!viewArchive;$('course-reopen').hidden=!archived||!!courseCatalog.find(c=>c.active)?.coordinated||courseCatalog.find(c=>c.key===viewArchive)?.remote===true;$('course-label').disabled=archived;if(!archived||!courseCatalog.find(c=>c.key===viewArchive)?.remote)$('archive-status').textContent=archived?'Consultation d’archive · la course active continue de recevoir les fiches':'';$('new-race').disabled=archived;$('recover-phone-data').disabled=archived;}
 $('course-select').addEventListener('change',()=>changeCourseView($('course-select').value));
-async function courseCommand(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Traps-Course':'1'},body:JSON.stringify(data)});const out=await r.json();if(!r.ok)throw Error(out.error||'Action impossible');return out;}
+async function courseCommand(path,data,options={}){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Traps-Course':'1'},body:JSON.stringify(data),...(options?.signal?{signal:options.signal}:{})});const out=await r.json();if(!r.ok)throw Error(out.error||'Action impossible');return out;}
 $('course-label').addEventListener('click',async()=>{const current=courseCatalog.find(c=>c.active);if(!current)return;const dialog=el('dialog');dialog.append(el('h2','Renommer la course active'));const label=el('label','Libellé affiché et imprimé sur les fiches'),input=el('input');input.maxLength=120;input.placeholder='Ex. Manche 1 · Demi-finale';input.value=current.label||'';label.append(input);dialog.append(label);const error=el('p'),actions=el('div',undefined,'reset-actions'),cancel=el('button','Annuler'),save=el('button','Enregistrer');actions.append(cancel,save);dialog.append(error,actions);cancel.onclick=()=>dialog.close();save.onclick=async()=>{try{save.disabled=true;await courseCommand('/api/course/label',{race:current.id,label:input.value});version='';await refreshCourses();dialog.close();}catch(e){error.textContent=e.message;}finally{save.disabled=false;}};dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();input.focus();});
 $('course-reopen').addEventListener('click',async()=>{const archived=courseCatalog.find(c=>c.key===viewArchive),current=courseCatalog.find(c=>c.active);if(!archived||!current)return;const dialog=el('dialog');dialog.append(el('h2','Reprendre cette ancienne course ?'));dialog.append(el('p','La course active sera d’abord sauvegardée dans les archives. « '+(archived.label||'Sans libellé')+' » redeviendra la course active et pourra recevoir ses fiches. Les téléphones d’une autre course ne seront pas rattachés automatiquement. Traps Manager reste indépendant.'));const agree=el('label','Je confirme la reprise de cette course','reset-confirm'),checkbox=el('input');checkbox.type='checkbox';agree.prepend(checkbox);dialog.append(agree);const error=el('p'),actions=el('div',undefined,'reset-actions'),cancel=el('button','Annuler'),go=el('button','Archiver l’actuelle et reprendre');go.disabled=true;checkbox.onchange=()=>go.disabled=!checkbox.checked;actions.append(cancel,go);dialog.append(error,actions);cancel.onclick=()=>dialog.close();go.onclick=async()=>{try{go.disabled=true;await courseCommand('/api/course/reopen',{archive:viewArchive,expectedRace:current.id,confirmation:'REPRENDRE LA COURSE'});viewArchive='';raceGeneration++;version='';events=[];await refreshCourses();render();dialog.close();}catch(e){error.textContent=e.message;go.disabled=!checkbox.checked;}};dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();});
 refreshCourses();setInterval(refreshCourses,15000);

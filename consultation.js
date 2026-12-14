@@ -3,7 +3,7 @@
 (function(){
  let displayed=null,pending=null,apply=null,paused=false,pendingGeneration=0,displayedGeneration=-1;
  const viewers=new Map();
- function fingerprint(data){return JSON.stringify([data.race,data.events,data.livePenalties,data.posts,data.results,data.control?.states,data.control?.arrivals,data.supervision]);}
+ function fingerprint(data){if(data.viewBusinessToken)return JSON.stringify([data.viewBusinessToken,data.viewWarningsToken]);return JSON.stringify([data.race,data.events,data.livePenalties,data.posts,data.results,data.control?.states,data.control?.arrivals,data.supervision]);}
  function gateFingerprint(item){return JSON.stringify([item.event.id,item.event.identification,item.gate,item.event.gateReceivedAt?.[item.gate.gate]]);}
  function newestGate(data,event,gate){
   let best=null;
@@ -82,7 +82,7 @@
  }
  function configure(dialog,options){const info=viewers.get(dialog);if(info)Object.assign(info,options);else watch(dialog,options);banner();}
  window.Consultation={receive,watch,configure,preserve,newestGate,flush,resetView(){displayed=null;pending=null;apply=null;paused=false;pendingGeneration=0;displayedGeneration=-1;banner();},latest:()=>pending||displayed};
- document.getElementById('consultation-toggle').onclick=()=>{paused=!paused;if(!paused)flush();banner();};
+
  document.getElementById('consultation-apply').onclick=()=>flush(true);
  window.addEventListener('afterprint',()=>queueMicrotask(()=>flush()));
  document.addEventListener('focusout',()=>setTimeout(()=>flush(),0));
